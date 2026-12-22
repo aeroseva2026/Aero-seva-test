@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aero Seva Admin</title><link rel="stylesheet" href="../assets/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><header class="admin-header"><a href="../" class="back">← Website</a><div class="admin-brand"><img src="../assets/images/aero-seva-original-logo.png" alt=""><div><b>AERO SEVA</b><small>SHIPMENT MANAGEMENT</small></div></div><span class="secure-label">SECURE ADMIN</span></header>
+<main class="admin-wrap">
+<section class="panel login-panel" id="loginPanel"><span class="eyebrow">ADMIN ACCESS</span><h1>Welcome back</h1><p>Sign in with your Aero Seva administrator account.</p><form id="loginForm"><label>Email address<input type="email" id="email" required autocomplete="username" placeholder="Admin email"></label><label>Password<input type="password" id="password" required autocomplete="current-password" placeholder="Password"></label><button class="primary" type="submit">Sign in</button></form><button class="link-button" id="forgotBtn" type="button">Forgot password?</button><p class="message" id="loginMessage" aria-live="polite"></p></section>
+<section class="dashboard" id="dashboard" hidden>
+<div class="dashboard-head"><div><span class="eyebrow">CONTROL CENTRE</span><h1>Shipment mapping</h1><p>Connect your Aero Seva bill number with the partner's tracking number.</p></div><button class="secondary" id="logoutBtn">Sign out</button></div>
+<div class="panel"><h2 id="formHeading">Add / Update Shipment</h2><form id="shipmentForm" class="shipment-form">
+<label>Aero Seva Bill Number *<input id="bill" required placeholder="e.g. ASI-2026-00125"></label>
+<label>Customer Name<input id="customer" placeholder="Customer name (private)"></label>
+<label>Destination<input id="destination" placeholder="e.g. Canada"></label>
+<label>Courier Partner *<select id="carrier" required><option value="">Select partner</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>India Post / Speed Post</option><option>Maahi</option><option>Other</option></select></label>
+<label>Partner Tracking / Consignment Number *<input id="awb" required placeholder="Enter partner tracking number"></label>
+<label>Shipment Status<select id="status"><option>Shipment Booked</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Destination Country</option><option>Out for Delivery</option><option>Delivered</option><option>On Hold</option><option>Returned</option></select></label>
+<label>Current Location<input id="location" placeholder="e.g. Ahmedabad / Toronto"></label>
+<label class="full">Public Tracking Update<textarea id="message" rows="3" placeholder="Short customer-visible update"></textarea></label>
+<div class="form-actions full"><button class="primary" type="submit">Save Shipment</button><button class="secondary" id="clearBtn" type="button">Clear Form</button></div>
+</form><p class="message" id="saveMessage" aria-live="polite"></p></div>
+<div class="panel"><div class="table-heading"><div><h2>Saved shipments</h2><p>Search by Aero Seva bill number, customer or partner.</p></div><input id="search" class="search" placeholder="Search shipments…"></div><div class="table-scroll"><table><thead><tr><th>Aero Seva Bill</th><th>Destination</th><th>Partner</th><th>Partner Tracking No.</th><th>Status</th><th>Actions</th></tr></thead><tbody id="shipmentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
+</section></main><script src="../assets/config.js"></script><script src="../assets/admin.js"></script></body></html>

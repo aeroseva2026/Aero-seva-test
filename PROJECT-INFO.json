@@ -1,0 +1,12 @@
+{
+  "brand": "Aero Seva International Courier & Cargo",
+  "features": [
+    "public bill-number tracking",
+    "admin auth",
+    "manual partner AWB mapping",
+    "India Post / Speed Post",
+    "responsive website"
+  ],
+  "images_folder": "assets/images",
+  "backend": "Netlify Functions + Supabase"
+}
