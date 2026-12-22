@@ -1,44 +1,4 @@
-const $ = (id) => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
-$("menuToggle").addEventListener("click", () => $("mainNav").classList.toggle("open"));
-document.querySelectorAll("#mainNav a").forEach(a => a.addEventListener("click", () => $("mainNav").classList.remove("open")));
-
-const carrierLinks = {
-  "DHL": awb => `https://www.dhl.com/global-en/home/tracking.html?tracking-id=${encodeURIComponent(awb)}`,
-  "FedEx": awb => `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(awb)}`,
-  "UPS": awb => `https://www.ups.com/track?tracknum=${encodeURIComponent(awb)}`,
-  "India Post / Speed Post": () => "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx",
-  "Maahi": awb => `https://maahi.maahicourier.com/?bill_number=${encodeURIComponent(awb)}`
-};
-$("trackingForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const bill = $("billNumber").value.trim();
-  const result = $("trackingResult");
-  result.replaceChildren();
-  const loading = document.createElement("p"); loading.textContent = "Checking your shipment…"; result.append(loading);
-  try {
-    const response = await fetch(`/.netlify/functions/track?bill=${encodeURIComponent(bill)}`);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Tracking is temporarily unavailable.");
-    if (!data.shipment) throw new Error("No shipment was found for this bill number. Please check the number or contact Aero Seva.");
-    const s = data.shipment;
-    result.replaceChildren();
-    const card = document.createElement("div"); card.className = "result-card";
-    const top = document.createElement("div"); top.className = "result-top";
-    const heading = document.createElement("b"); heading.textContent = `Bill Number: ${s.bill_number}`;
-    const pill = document.createElement("span"); pill.className = "status-pill"; pill.textContent = s.status || "Shipment registered";
-    top.append(heading, pill); card.append(top);
-    const grid = document.createElement("div"); grid.className = "result-grid";
-    [["Carrier",s.carrier],["Partner Tracking Number",s.awb],["Destination",s.destination],["Last Update",s.updated_at ? new Date(s.updated_at).toLocaleString() : "—"],["Current Location",s.location],["Update",s.message]].forEach(([label,value])=>{
-      const cell=document.createElement("div"), small=document.createElement("small"), strong=document.createElement("b");
-      small.textContent=label; strong.textContent=value || "—"; cell.append(small,strong); grid.append(cell);
-    });
-    card.append(grid);
-    if (s.awb && carrierLinks[s.carrier]) {
-      const link=document.createElement("a"); link.className="external-track"; link.href=carrierLinks[s.carrier](s.awb); link.target="_blank"; link.rel="noopener"; link.textContent="Open partner tracking website ↗"; card.append(link);
-    }
-    result.append(card);
-  } catch(err) {
-    result.replaceChildren(); const msg=document.createElement("p"); msg.className="error-message"; msg.textContent=err.message; result.append(msg);
-  }
-});
+document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));
+const form=document.getElementById('trackForm'),out=document.getElementById('trackResult');
+form.addEventListener('submit',async e=>{e.preventDefault();const bill=document.getElementById('billNo').value.trim();if(!bill)return;out.innerHTML='<div class="hint">Searching your Aero Seva bill number…</div>';try{const r=await fetch('/.netlify/functions/api?action=track&bill='+encodeURIComponent(bill));const raw=await r.text();let j;try{j=raw?JSON.parse(raw):{};}catch{throw new Error('Tracking service returned an invalid response. Please try again later.');}if(!r.ok||!j.ok)throw new Error(j.message||'No mapping found. Please contact Aero Seva.');const m=j.mapping;out.innerHTML=`<div class="result-card"><div class="result-top"><div><small class="hint">AERO SEVA BILL NUMBER</small><h3>${esc(m.bill_no)}</h3><p class="hint">Courier Partner: <b>${esc(m.carrier)}</b></p></div><span class="pill">Mapping Found</span></div><div class="tracking-awb"><small class="hint">COURIER TRACKING NUMBER / AWB</small><h3>${esc(m.awb)}</h3></div><div class="timeline"><div class="event"><b>Courier tracking is linked</b><p>Your Aero Seva bill number is successfully mapped to the courier tracking number.</p><small>Live courier updates will appear here after the carrier API connection is activated.</small></div></div><p class="tracking-notice">You can continue viewing your shipment on this Aero Seva page. Live status integration is being prepared.</p></div>`;}catch(err){out.innerHTML=`<div class="result-card"><b>Tracking information unavailable</b><p class="hint">${esc(err.message)} For assistance call +91 9998242335 / +91 9998242336.</p></div>`;}});
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
